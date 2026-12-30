@@ -1,0 +1,18 @@
+{
+  "account": "demand",
+  "name": "EXAMPLE ONLY - review property names and dates before any API estimate",
+  "where": {
+    "event_name": "App Launched",
+    "from": 20260101,
+    "to": 20260131,
+    "common_profile_properties": {
+      "profile_fields": [
+        {"name": "City", "operator": "equals", "value": "Pune"}
+      ]
+    }
+  },
+  "title": "Your next ride awaits",
+  "body": "Open the app to check available rides.",
+  "devices": ["ios"],
+  "delivery": {"type": "now"}
+}

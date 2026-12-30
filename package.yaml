@@ -1,0 +1,115 @@
+name: rapido-crm-plugin
+version: 1
+contract: ver_1.3
+owner: crm
+use_when: >-
+  CleverTap one-time mobile Push campaign preparation for Demand or Supply: validating campaign
+  specifications (saved segment or native CQL audience filters), fetching reach estimates,
+  proposing and launching approved immediate or scheduled Push campaigns, and proposing and
+  stopping approved scheduled campaigns.
+writes: launch, stop
+proposals: [launch, stop]
+produces: [proposal]
+resources: false
+access: everyone
+python: pyproject.toml
+secrets:
+  DEMAND_CLEVERTAP_ACCOUNT_ID:
+    label: CleverTap Demand account ID
+    get_from: Your CleverTap Demand admin (Settings → Project)
+  DEMAND_CLEVERTAP_PASSCODE:
+    label: CleverTap Demand passcode
+    get_from: Your CleverTap Demand admin (Settings → Project)
+  SUPPLY_CLEVERTAP_ACCOUNT_ID:
+    label: CleverTap Supply account ID
+    get_from: Your CleverTap Supply admin (Settings → Project)
+  SUPPLY_CLEVERTAP_PASSCODE:
+    label: CleverTap Supply passcode
+    get_from: Your CleverTap Supply admin (Settings → Project)
+client_settings:
+  clevertap_region:
+    label: CleverTap region alias (global maps to Europe api.clevertap.com; unverified by default)
+    type: choice
+    choices: [global, eu1, in1, sg1, us1, aps3, mec1]
+    default: global
+  clevertap_timeout_seconds:
+    label: HTTP socket timeout in seconds (1 to 300)
+    type: number
+    min: 1
+    max: 300
+    default: 120
+network:
+  - api.clevertap.com
+  - in1.api.clevertap.com
+  - sg1.api.clevertap.com
+  - us1.api.clevertap.com
+  - aps3.api.clevertap.com
+  - mec1.api.clevertap.com
+ledger:
+  launch-propose: proposal
+  stop-propose: proposal
+timeout: 300
+test: python -m unittest discover -s tests -t .
+commands:
+  config-check:
+    run: python run.py config-check
+    about: Check local account settings and credential-presence booleans without contacting CleverTap
+    args:
+      account:
+        type: choice
+        choices: [demand, supply]
+        required: true
+        about: Explicit CleverTap account (demand or supply)
+  plan:
+    run: python run.py plan
+    about: Validate a Push campaign JSON specification and emit a fingerprinted offline plan and estimate-only payload
+    args:
+      spec:
+        type: text
+        required: true
+        about: Path to a Push specification JSON file
+  estimate:
+    run: python run.py estimate
+    needs: network
+    about: Fetch synchronous per-platform reach estimates from CleverTap (or preview locally with --dry-run)
+    args:
+      spec:
+        type: text
+        required: true
+        about: Path to a reviewed Push specification JSON file
+      dry-run:
+        type: flag
+        about: Preview the estimate request locally without contacting CleverTap
+  launch-propose:
+    run: python run.py launch-propose
+    about: Validate a Push campaign specification and save a launch proposal for human approval without contacting CleverTap
+    args:
+      spec:
+        type: text
+        required: true
+        about: Path to a reviewed Push specification JSON file
+      rationale:
+        type: text
+        about: Optional business rationale for launching this campaign
+  launch-apply:
+    run: python -m apply launch
+    about: Create an approved immediate or scheduled Push campaign in CleverTap; runs only through bob_make_live
+  stop-propose:
+    run: python run.py stop-propose
+    about: Validate a scheduled-campaign stop target and save a stop proposal for human approval without contacting CleverTap
+    args:
+      account:
+        type: choice
+        choices: [demand, supply]
+        required: true
+        about: Explicit CleverTap account (demand or supply)
+      campaign-id:
+        type: number
+        required: true
+        about: Positive integer CleverTap campaign ID to stop
+      rationale:
+        type: text
+        about: Optional business rationale for stopping this campaign
+  stop-apply:
+    run: python -m apply stop
+    about: Stop an approved scheduled campaign in CleverTap; runs only through bob_make_live

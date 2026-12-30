@@ -1,0 +1,13 @@
+{
+  "account": "supply",
+  "name": "EXAMPLE ONLY - replace audience and schedule",
+  "segment_id": 123456,
+  "title": "Ready to go online?",
+  "body": "Open the captain app when you are ready.",
+  "devices": ["ios"],
+  "delivery": {
+    "type": "later",
+    "at": "2099-01-01T10:00",
+    "timezone": "Asia/Kolkata"
+  }
+}

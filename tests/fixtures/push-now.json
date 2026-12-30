@@ -1,0 +1,10 @@
+{
+  "account": "demand",
+  "name": "EXAMPLE ONLY - replace segment and channel before any live estimate",
+  "segment_id": 123456,
+  "title": "Your next ride awaits",
+  "body": "Open the app to check available rides.",
+  "devices": ["android", "ios"],
+  "android_channel_id": "REPLACE_WITH_CONFIGURED_CHANNEL",
+  "delivery": {"type": "now"}
+}

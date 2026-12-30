@@ -1,0 +1,9 @@
+[project]
+name = "rapido-crm-plugin"
+version = "1"
+description = "CleverTap Push planning, reach estimation, approved campaign launches and stops"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false
